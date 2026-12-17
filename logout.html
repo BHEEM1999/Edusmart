@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logout</title>
+
+  <style>
+    .logout-btn {
+      background-color: #e53935;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .logout-btn:hover {
+      background-color: #c62828;
+    }
+  </style>
+</head>
+<body>
+
+  <button class="logout-btn" onclick="logout()">
+    Logout
+  </button>
+
+  <script>
+    function logout() {
+      const confirmLogout = confirm(
+        "Are you sure you want to logout?"
+      );
+
+      if (confirmLogout) {
+        // Clear session data
+        sessionStorage.clear();
+
+        // Redirect to login page
+        window.location.href = "login.html";
+      }
+    }
+  </script>
+
+</body>
+</html>

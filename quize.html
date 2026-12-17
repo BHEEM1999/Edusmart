@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduSmart Quiz</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #101426, #202c4a);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 650px;
+      background: #192139;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 15px 45px #0005;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #75e6ff;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #b5c1dc;
+      margin-bottom: 25px;
+    }
+
+    .categories {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    .categories button {
+      flex: 1;
+      padding: 12px 5px;
+      border: 1px solid #3d4c6e;
+      background: #232f4b;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .categories button.active {
+      background: #7c5cff;
+      border-color: #7c5cff;
+    }
+
+    .info {
+      display: flex;
+      justify-content: space-between;
+      color: #b5c1dc;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .progress {
+      height: 8px;
+      background: #303d5c;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 25px;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: #55e6c1;
+      transition: width 0.3s;
+    }
+
+    #question {
+      font-size: 22px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+    }
+
+    .answer {
+      width: 100%;
+      text-align: left;
+      padding: 15px;
+      border: 1px solid #3d4c6e;
+      background: #232f4b;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.2s;
+    }
+
+    .answer:hover:not(:disabled) {
+      border-color: #9a87ff;
+      transform: translateY(-2px);
+    }
+
+    .answer.correct {
+      background: #176b50;
+      border-color: #55e6a5;
+    }
+
+    .answer.wrong {
+      background: #7b303b;
+      border-color: #ff7885;
+    }
+
+    .answer:disabled {
+      cursor: default;
+    }
+
+    #feedback {
+      min-height: 25px;
+      margin-top: 18px;
+      color: #55e6c1;
+    }
+
+    .next-btn, .restart-btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: #7c5cff;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .next-btn:hover, .restart-btn:hover {
+      background: #6846ed;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #result {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    #result h2 {
+      font-size: 30px;
+      margin-bottom: 15px;
+      color: #55e6c1;
+    }
+
+    #final-score {
+      font-size: 23px;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
+
+      #question {
+        font-size: 19px;
+      }
+
+      .categories {
+        gap: 6px;
+      }
+
+      .categories button {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>⚡ EduSmart Quiz</h1>
+    <p class="subtitle">Test your coding knowledge!</p>
+
+    <div class="categories">
+      <button class="active" data-category="HTML">HTML</button>
+      <button data-category="CSS">CSS</button>
+      <button data-category="JavaScript">JavaScript</button>
+    </div>
+
+    <section id="quiz">
+      <div class="info">
+        <span id="question-count">Question 1</span>
+        <span id="score">Score: 0</span>
+      </div>
+
+      <div class="progress">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <h2 id="question">Question goes here</h2>
+      <div class="answers" id="answers"></div>
+      <p id="feedback" aria-live="polite"></p>
+      <button class="next-btn hidden" id="next-btn">
+        Next Question →
+      </button>
+    </section>
+
+    <section id="result" class="hidden">
+      <h2>🎉 Quiz Completed!</h2>
+      <p id="final-score"></p>
+      <p id="message"></p>
+      <button class="restart-btn" id="restart-btn">
+        Try Again
+      </button>
+    </section>
+  </main>
+
+  <script>
+    const quizData = {
+      HTML: [
+        {
+          question: "What does HTML stand for?",
+          answers: [
+            "Hyper Text Markup Language",
+            "High Tech Modern Language",
+            "Hyper Transfer Main Link",
+            "Home Tool Markup Language"
+          ],
+          correct: 0
+        },
+        {
+          question: "Which tag creates a hyperlink?",
+          answers: ["<link>", "<a>", "<href>", "<url>"],
+          correct: 1
+        },
+        {
+          question: "Which tag displays an image?",
+          answers: ["<picture>", "<image>", "<img>", "<src>"],
+          correct: 2
+        },
+        {
+          question: "Which tag creates the largest heading?",
+          answers: ["<h6>", "<head>", "<heading>", "<h1>"],
+          correct: 3
+        },
+        {
+          question: "Which attribute provides alternative image text?",
+          answers: ["title", "alt", "src", "name"],
+          correct: 1
+        }
+      ],
+
+      CSS: [
+        {
+          question: "What does CSS stand for?",
+          answers: [
+            "Creative Style System",
+            "Computer Style Sheets",
+            "Cascading Style Sheets",
+            "Colorful Style Syntax"
+          ],
+          correct: 2
+        },
+        {
+          question: "Which property changes text color?",
+          answers: ["font-color", "color", "text-style", "background"],
+          correct: 1
+        },
+        {
+          question: "Which property adds space inside an element?",
+          answers: ["margin", "border", "padding", "outline"],
+          correct: 2
+        },
+        {
+          question: "Which CSS property creates a flex container?",
+          answers: [
+            "position: flex",
+            "display: flex",
+            "flex: display",
+            "layout: flex"
+          ],
+          correct: 1
+        },
+        {
+          question: "Which selector targets an element with id='box'?",
+          answers: [".box", "#box", "*box", "box"],
+          correct: 1
+        }
+      ],
+
+      JavaScript: [
+        {
+          question: "Which keyword declares a block-scoped variable?",
+          answers: ["varname", "let", "define", "dim"],
+          correct: 1
+        },
+        {
+          question: "Which symbol is used for strict equality?",
+          answers: ["=", "==", "===", "!="],
+          correct: 2
+        },
+        {
+          question: "Which method prints a message to the console?",
+          answers: [
+            "console.log()",
+            "print.console()",
+            "log.message()",
+            "document.print()"
+          ],
+          correct: 0
+        },
+        {
+          question: "Which method selects an element by its ID?",
+          answers: [
+            "document.queryID()",
+            "document.getElementById()",
+            "document.findId()",
+            "document.selectID()"
+          ],
+          correct: 1
+        },
+        {
+          question: "Which value represents an intentional absence of a value?",
+          answers: ["true", "0", "null", "1"],
+          correct: 2
+        }
+      ]
+    };
+
+    let category = "HTML";
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("next-btn");
+    const quizEl = document.getElementById("quiz");
+    const resultEl = document.getElementById("result");
+
+    document.querySelectorAll(".categories button").forEach(button => {
+      button.addEventListener("click", () => {
+        category = button.dataset.category;
+
+        document.querySelectorAll(".categories button")
+          .forEach(btn => btn.classList.remove("active"));
+
+        button.classList.add("active");
+        startQuiz();
+      });
+    });
+
+    function startQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      answered = false;
+
+      quizEl.classList.remove("hidden");
+      resultEl.classList.add("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+
+      const questions = quizData[category];
+      const item = questions[currentQuestion];
+
+      document.getElementById("question-count").textContent =
+        `Question ${currentQuestion + 1} of ${questions.length}`;
+
+      document.getElementById("score").textContent =
+        `Score: ${score}`;
+
+      document.getElementById("progress-bar").style.width =
+        `${(currentQuestion / questions.length) * 100}%`;
+
+      questionEl.textContent = item.question;
+      answersEl.replaceChildren();
+      feedbackEl.textContent = "";
+      nextBtn.classList.add("hidden");
+
+      item.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.textContent = answer;
+        button.addEventListener("click", () => checkAnswer(index));
+        answersEl.appendChild(button);
+      });
+    }
+
+    function checkAnswer(selected) {
+      if (answered) return;
+      answered = true;
+
+      const item = quizData[category][currentQuestion];
+      const buttons = answersEl.querySelectorAll(".answer");
+
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+
+        if (index === item.correct) {
+          button.classList.add("correct");
+        } else if (index === selected) {
+          button.classList.add("wrong");
+        }
+      });
+
+      if (selected === item.correct) {
+        score++;
+        feedbackEl.textContent = "✅ Correct answer!";
+      } else {
+        feedbackEl.textContent =
+          "❌ Incorrect. The correct answer is highlighted.";
+      }
+
+      document.getElementById("score").textContent =
+        `Score: ${score}`;
+
+      nextBtn.textContent =
+        currentQuestion === quizData[category].length - 1
+          ? "See Results →"
+          : "Next Question →";
+
+      nextBtn.classList.remove("hidden");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+
+      if (currentQuestion < quizData[category].length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    function showResults() {
+      quizEl.classList.add("hidden");
+      resultEl.classList.remove("hidden");
+
+      document.getElementById("progress-bar").style.width = "100%";
+
+      document.getElementById("final-score").textContent =
+        `Your score: ${score} / ${quizData[category].length}`;
+
+      const percentage =
+        (score / quizData[category].length) * 100;
+
+      document.getElementById("message").textContent =
+        percentage === 100
+          ? "Perfect score! You're a coding star! 🌟"
+          : percentage >= 60
+          ? "Great job! Keep practicing! 👏"
+          : "Keep learning. You'll improve with practice! 💪";
+    }
+
+    document.getElementById("restart-btn")
+      .addEventListener("click", startQuiz);
+
+    startQuiz();
+  </script>
+</body>
+</html>
